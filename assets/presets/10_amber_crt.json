@@ -1,0 +1,20 @@
+{
+  "name": "Amber",
+  "BG": "#1a1200",
+  "BTN_BG": "#2a1e00",
+  "EMPTY": "#0d0900",
+  "GRID_LINE": "#3a2a00",
+  "TEXT": "#ffb000",
+  "TEXT_MUTED": "#b37a00",
+  "TEXT_FAINT": "#805800",
+  "TEXT_COUNT": "#ffc233",
+  "BTN_ACTIVE_BG": "#4a3500",
+  "ENTRY_BG": "#0d0900",
+  "BORDER": "#6b4700",
+  "ACCENT": "#ffc233",
+  "TOOL_ACTIVE_BG": "#ffb000",
+  "TOOL_ACTIVE_FG": "#1a1200",
+  "SELECT_BG": "#4a3500",
+  "FONT": ["Consolas", 10],
+  "FONTB": ["Consolas", 10, "bold"]
+}

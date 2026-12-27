@@ -1,0 +1,20 @@
+{
+  "name": "Engineering Light",
+  "BG": "#dfefff",
+  "BTN_BG": "#c8e0ff",
+  "EMPTY": "#f2f8ff",
+  "GRID_LINE": "#a8c8ee",
+  "TEXT": "#0a2a52",
+  "TEXT_MUTED": "#3a608c",
+  "TEXT_FAINT": "#7a9cc0",
+  "TEXT_COUNT": "#0a2a52",
+  "BTN_ACTIVE_BG": "#b0d0f5",
+  "ENTRY_BG": "#ffffff",
+  "BORDER": "#4a80c0",
+  "ACCENT": "#0a4a9a",
+  "TOOL_ACTIVE_BG": "#0a4a9a",
+  "TOOL_ACTIVE_FG": "#ffffff",
+  "SELECT_BG": "#c0dcff",
+  "FONT": ["Consolas", 9],
+  "FONTB": ["Consolas", 9, "bold"]
+}

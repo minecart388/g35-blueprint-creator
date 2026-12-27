@@ -1,0 +1,20 @@
+{
+  "name": "SE dark",
+  "BG": "#1e1e1e",
+  "BTN_BG": "#2d2d2d",
+  "EMPTY": "#1f1f1f",
+  "GRID_LINE": "#303030",
+  "TEXT": "#e0e0e0",
+  "TEXT_MUTED": "#909090",
+  "TEXT_FAINT": "#707070",
+  "TEXT_COUNT": "#e0e0e0",
+  "BTN_ACTIVE_BG": "#3a3a3a",
+  "ENTRY_BG": "#1a1a1a",
+  "BORDER": "#4a4a4a",
+  "ACCENT": "#4ea1ff",
+  "TOOL_ACTIVE_BG": "#0e639c",
+  "TOOL_ACTIVE_FG": "#ffffff",
+  "SELECT_BG": "#264f78",
+  "FONT": ["Segoe UI", 9],
+  "FONTB": ["Segoe UI", 9, "bold"]
+}

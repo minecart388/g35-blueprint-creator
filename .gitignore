@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+saves/
+assets/textures/canvas/
+assets/editor_settings.json
+assets/hotbar_config.json
+
+*.log
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db

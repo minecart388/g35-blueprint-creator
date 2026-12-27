@@ -1,0 +1,20 @@
+{
+  "name": "High-contrast",
+  "BG": "#000000",
+  "BTN_BG": "#000000",
+  "EMPTY": "#000000",
+  "GRID_LINE": "#404040",
+  "TEXT": "#ffffff",
+  "TEXT_MUTED": "#c0c0c0",
+  "TEXT_FAINT": "#808080",
+  "TEXT_COUNT": "#ffffff",
+  "BTN_ACTIVE_BG": "#333333",
+  "ENTRY_BG": "#000000",
+  "BORDER": "#ffffff",
+  "ACCENT": "#ffff00",
+  "TOOL_ACTIVE_BG": "#ffff00",
+  "TOOL_ACTIVE_FG": "#000000",
+  "SELECT_BG": "#444400",
+  "FONT": ["Tahoma", 10, "bold"],
+  "FONTB": ["Tahoma", 10, "bold"]
+}

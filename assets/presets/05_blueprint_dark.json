@@ -1,0 +1,20 @@
+{
+  "name": "Engineering Dark",
+  "BG": "#1b2a41",
+  "BTN_BG": "#22344f",
+  "EMPTY": "#0f1a2b",
+  "GRID_LINE": "#2e4a6b",
+  "TEXT": "#cfe3ff",
+  "TEXT_MUTED": "#7a99bd",
+  "TEXT_FAINT": "#5f7da0",
+  "TEXT_COUNT": "#dbe9ff",
+  "BTN_ACTIVE_BG": "#2b4360",
+  "ENTRY_BG": "#0f1a2b",
+  "BORDER": "#4a6a8a",
+  "ACCENT": "#5fb0ff",
+  "TOOL_ACTIVE_BG": "#0e639c",
+  "TOOL_ACTIVE_FG": "#ffffff",
+  "SELECT_BG": "#264f78",
+  "FONT": ["Consolas", 9],
+  "FONTB": ["Consolas", 9, "bold"]
+}

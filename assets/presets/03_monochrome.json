@@ -1,0 +1,20 @@
+{
+  "name": "Monochrome",
+  "BG": "#2d2d2d",
+  "BTN_BG": "#4a4a4a",
+  "EMPTY": "#1a1a1a",
+  "GRID_LINE": "#333333",
+  "TEXT": "#ffffff",
+  "TEXT_MUTED": "#cccccc",
+  "TEXT_FAINT": "#888888",
+  "TEXT_COUNT": "#ffffff",
+  "BTN_ACTIVE_BG": "#666666",
+  "ENTRY_BG": "#1a1a1a",
+  "BORDER": "#000000",
+  "ACCENT": "#d0d0d0",
+  "TOOL_ACTIVE_BG": "#ffffff",
+  "TOOL_ACTIVE_FG": "#1a1a1a",
+  "SELECT_BG": "#555555",
+  "FONT": ["Segoe UI", 9],
+  "FONTB": ["Segoe UI", 9, "bold"]
+}

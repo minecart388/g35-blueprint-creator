@@ -1,0 +1,20 @@
+{
+  "name": "Classic Win95",
+  "BG": "#c0c0c0",
+  "BTN_BG": "#c0c0c0",
+  "EMPTY": "#ffffff",
+  "GRID_LINE": "#c8c8c8",
+  "TEXT": "#000000",
+  "TEXT_MUTED": "#808080",
+  "TEXT_FAINT": "#a0a0a0",
+  "TEXT_COUNT": "#303030",
+  "BTN_ACTIVE_BG": "#d0d0d0",
+  "ENTRY_BG": "#f0f0f0",
+  "BORDER": "#808080",
+  "ACCENT": "#000080",
+  "TOOL_ACTIVE_BG": "#000080",
+  "TOOL_ACTIVE_FG": "#ffffff",
+  "SELECT_BG": "#c8d8f0",
+  "FONT": ["Tahoma", 9],
+  "FONTB": ["Tahoma", 9, "bold"]
+}

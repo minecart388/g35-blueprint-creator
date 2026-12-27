@@ -1,0 +1,20 @@
+{
+  "name": "Monokai",
+  "BG": "#272822",
+  "BTN_BG": "#3e3d32",
+  "EMPTY": "#1e1f1c",
+  "GRID_LINE": "#3b3a32",
+  "TEXT": "#f8f8f2",
+  "TEXT_MUTED": "#a6a28a",
+  "TEXT_FAINT": "#75715e",
+  "TEXT_COUNT": "#f8f8f2",
+  "BTN_ACTIVE_BG": "#49483e",
+  "ENTRY_BG": "#1e1f1c",
+  "BORDER": "#75715e",
+  "ACCENT": "#E67E22",
+  "TOOL_ACTIVE_BG": "#a6e22e",
+  "TOOL_ACTIVE_FG": "#272822",
+  "SELECT_BG": "#49483e",
+  "FONT": ["Consolas", 9],
+  "FONTB": ["Consolas", 9, "bold"]
+}
