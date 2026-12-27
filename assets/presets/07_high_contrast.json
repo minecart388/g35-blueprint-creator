@@ -15,6 +15,6 @@
   "TOOL_ACTIVE_BG": "#ffff00",
   "TOOL_ACTIVE_FG": "#000000",
   "SELECT_BG": "#444400",
-  "FONT": ["Tahoma", 10, "bold"],
-  "FONTB": ["Tahoma", 10, "bold"]
+  "FONT": ["Tahoma", 9, "bold"],
+  "FONTB": ["Tahoma", 9, "bold"]
 }

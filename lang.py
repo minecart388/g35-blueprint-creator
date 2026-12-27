@@ -1,6 +1,4 @@
-import os
-import json
-import config
+import os, json, config
 
 LANG_DIR = os.path.join(config.ASSETS_DIR, "lang")
 os.makedirs(LANG_DIR, exist_ok=True)
@@ -10,11 +8,8 @@ _strings = {}
 
 
 def available():
-    names = []
-    if os.path.isdir(LANG_DIR):
-        for fn in sorted(os.listdir(LANG_DIR)):
-            if fn.lower().endswith(".json"):
-                names.append(os.path.splitext(fn)[0])
+    names = [os.path.splitext(fn)[0] for fn in sorted(os.listdir(LANG_DIR))
+             if fn.lower().endswith(".json")] if os.path.isdir(LANG_DIR) else []
     if "en" not in names:
         names.insert(0, "en")
     return names

@@ -17,26 +17,19 @@ TEXTURES_DIR = os.path.join(ASSETS_DIR, "textures", "canvas")
 BLUEPRINT_DIR = os.path.join(SAVE_DIR, "blueprints")
 SCREENSHOT_DIR = os.path.join(SAVE_DIR, "screenshots")
 
-os.makedirs(BLUEPRINT_DIR, exist_ok=True)
-os.makedirs(SCREENSHOT_DIR, exist_ok=True)
-os.makedirs(TEXTURES_DIR, exist_ok=True)
-
+for _d in (BLUEPRINT_DIR, SCREENSHOT_DIR, TEXTURES_DIR):
+    os.makedirs(_d, exist_ok=True)
 
 def bresenham(x0, y0, x1, y1):
-    pts = []
     dx, dy = abs(x1 - x0), abs(y1 - y0)
-    sx = 1 if x0 < x1 else -1
-    sy = 1 if y0 < y1 else -1
+    sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
     err = dx - dy
     while True:
-        pts.append((x0, y0))
+        yield (x0, y0)
         if x0 == x1 and y0 == y1:
-            break
-        e2 = 2 * err
+            return
+        e2 = err * 2
         if e2 > -dy:
-            err -= dy
-            x0 += sx
+            err -= dy; x0 += sx
         if e2 < dx:
-            err += dx
-            y0 += sy
-    return pts
+            err += dx; y0 += sy
