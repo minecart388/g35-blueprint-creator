@@ -110,5 +110,11 @@
   "hotbar.open_folder": "Open folder",
   "hotbar.del_selected": "Delete selected",
   "hotbar.del_all": "Delete all",
-  "hotbar.no_textures": "No textures loaded"
+  "hotbar.no_textures": "No textures loaded",
+  "resize.frame": "Map resize",
+  "resize.x": "X:",
+  "resize.y": "Y:",
+  "resize.apply": "Apply",
+  "msg.invalid_size": "Invalid size (1-%d)",
+  "msg.resized": "Map resized to %dx%d"
 }

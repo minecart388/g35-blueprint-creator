@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 import lang, theme
-from config import MAX_TEXTURES, HOTBAR_SLOTS, HOTBAR_CELL
+from config import GRID, MAX_TEXTURES, HOTBAR_SLOTS, HOTBAR_CELL
 
 
 class EditorUI:
@@ -14,6 +14,8 @@ class EditorUI:
         self.count_var = tk.StringVar(value="1")
         self.theme_var = tk.StringVar(value="Default")
         self.lang_var = tk.StringVar(value=lang.current())
+        self.map_w_var = tk.StringVar(value=str(GRID))
+        self.map_h_var = tk.StringVar(value=str(GRID))
         self._count_photos = []
         self._count_rows = None
         self._count_order = []
@@ -136,6 +138,20 @@ class EditorUI:
                                       self.fill_var, anchor="w")
         self.fill_check.pack(anchor="w", padx=6, pady=(4, 6))
 
+        resize = self._lf(self.left, lang.t("resize.frame"))
+        resize.pack(side="top", fill="x", pady=(0, 6))
+        r = self._frame(resize); r.pack(fill="x", padx=4, pady=4)
+        self._lbl(r, lang.t("resize.x")).pack(side="left")
+        self.map_w_entry = self._entry(r, textvariable=self.map_w_var, width=4,
+                                    justify="center")
+        self.map_w_entry.pack(side="left", padx=(2, 6))
+        self._lbl(r, lang.t("resize.y")).pack(side="left")
+        self.map_h_entry = self._entry(r, textvariable=self.map_h_var, width=4,
+                                    justify="center")
+        self.map_h_entry.pack(side="left", padx=(2, 6))
+        self.map_resize_btn = self._btn(r, lang.t("resize.apply"))
+        self.map_resize_btn.pack(side="left", fill="x", expand=True)
+
         sel = self._lf(self.left, lang.t("sel.frame"))
         sel.pack(side="top", fill="x", pady=(0, 8))
         row = self._frame(sel); row.pack(fill="x", padx=6, pady=(6, 4))
@@ -156,16 +172,16 @@ class EditorUI:
         frame = tk.Frame(counts, bg=th["BG"], bd=2, relief="sunken")
         frame.pack(fill="both", expand=True, padx=6, pady=6)
         self.counts_canvas = tk.Canvas(frame, bg=th["EMPTY"],
-                                       highlightthickness=0, bd=0)
+                                    highlightthickness=0, bd=0)
         self.counts_canvas.pack(side="left", fill="both", expand=True)
         self.counts_sb = ttk.Scrollbar(frame, orient="vertical",
-                                       command=self.counts_canvas.yview)
+                                    command=self.counts_canvas.yview)
         self.counts_canvas.configure(yscrollcommand=self._on_counts_scroll)
         self.counts_inner = tk.Frame(self.counts_canvas, bg=th["EMPTY"])
         self.counts_inner_id = self.counts_canvas.create_window(
             (0, 0), window=self.counts_inner, anchor="nw")
         self.counts_inner.bind("<Configure>",
-                               lambda e: self._update_counts_scroll())
+                            lambda e: self._update_counts_scroll())
         self.counts_canvas.bind("<Configure>", self._on_counts_resize)
         self._bind_counts_wheel(self.counts_canvas)
 

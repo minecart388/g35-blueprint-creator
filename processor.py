@@ -1,7 +1,7 @@
 import os, json
 import tkinter as tk
 from tkinter import filedialog
-from config import (GRID, CELL, MAX_LAYERS, MAX_TEXTURES, ZOOM_STEP,
+from config import (GRID, MAX_MAP_DIM, CELL, MAX_LAYERS, MAX_TEXTURES, ZOOM_STEP,
                     UNDO_LIMIT, BLUEPRINT_DIR, SCREENSHOT_DIR, SAVE_DIR,
                     HOTBAR_SLOTS)
 import theme, lang
@@ -40,8 +40,10 @@ class G35:
             root.iconbitmap("icon.ico")
         except tk.TclError:
             pass
-        root.resizable(False, False)
-        root.geometry("1320x780")
+        root.resizable(True, True)
+        root.minsize(1024, 800)
+        root.geometry("1900x1000")
+        self._maximize()
 
         self._current_theme_name = "Default"
         self._theme_map = {}
@@ -49,8 +51,8 @@ class G35:
         self._load_settings()
         root.title(lang.t("window.title"))
 
-        self.map = Map(GRID)
-        self.cam = Camera(GRID, CELL)
+        self.map = Map(GRID, GRID)
+        self.cam = Camera(GRID, GRID, CELL)
         self.tex = TexMgr()
         self.tex.empty_color = self.theme["EMPTY"]
         self.tex.load_from_folder(int(round(self.cam.cell_px_x)))
@@ -71,6 +73,15 @@ class G35:
         self.tool_manager = ToolManager(self)
         self._build_all(preserve=False)
         root.after(10, self._fit)
+
+    def _maximize(self):
+        try:
+            self.root.state("zoomed")   
+        except tk.TclError:
+            try:
+                self.root.attributes("-zoomed", True)
+            except tk.TclError:
+                self.root.attributes("-fullscreen", True)
 
     def _set_active(self, btn, active):
         th = self.theme
@@ -128,22 +139,28 @@ class G35:
         self._build_all(preserve=True)
 
     def _apply_history_state(self, state, log_key):
+        old_w, old_h = self.map.width, self.map.height
         self.map.set_state(state)
+        dims_changed = (self.map.width, self.map.height) != (old_w, old_h)
+        self.cam.grid_w, self.cam.grid_h = self.map.width, self.map.height
         if self.current >= self.map.num_layers():
             self.current = self.map.num_layers() - 1
+        if dims_changed:
+            self._fit()
+            self._sync_map_size()
         self._edit_done()
         self._log(lang.t(log_key))
 
-    def _validate_layers(self, raw):
+    def _validate_layers(self, raw, width, height):
         if not isinstance(raw, list) or not raw:
             raise ValueError(lang.t("msg.no_layers"))
         out = []
         for layer in raw:
-            if not isinstance(layer, list) or len(layer) != GRID:
+            if not isinstance(layer, list) or len(layer) != height:
                 raise ValueError(lang.t("msg.layer_height"))
             rows = []
             for row in layer:
-                if not isinstance(row, list) or len(row) != GRID:
+                if not isinstance(row, list) or len(row) != width:
                     raise ValueError(lang.t("msg.layer_width"))
                 rows.append([cell if type(cell) is int and cell >= 0 else None
                              for cell in row])
@@ -235,6 +252,7 @@ class G35:
         self.ui.show_hotbar(self.draw_mode)
         self.drawing.build_canvas()
         self._sync_layers()
+        self._sync_map_size()
         self._sync_textures()
         self._sync_bp()
         self._sync_ss()
@@ -264,9 +282,12 @@ class G35:
                 (u.clear_all_btn, self._clear_all),
                 (u.load_tex_btn, self._load_tex),
                 (u.replace_hotbar_btn, self._open_hotbar),
+                (u.map_resize_btn, self._resize_map),
                 (u.reset_btn, self._fit)):
             btn.config(command=cmd)
         u.count_entry.bind("<Return>", lambda e: self._set_count())
+        u.map_w_entry.bind("<Return>", lambda e: self._resize_map())
+        u.map_h_entry.bind("<Return>", lambda e: self._resize_map())
         u.layer_combo.bind("<<ComboboxSelected>>", self._on_layer)
         for i, slot in enumerate(u.hotbar_slots):
             slot.bind("<Button-1>", lambda e, idx=i: self._pick_tex(idx))
@@ -290,6 +311,48 @@ class G35:
                 (u.sel_cut_btn, self._cut_selection),
                 (u.sel_paste_btn, self._paste_selection)):
             btn.config(command=cmd)
+
+        self.root.bind("<F11>", self._toggle_fullscreen)
+        self.root.bind("<Escape>", self._exit_fullscreen)
+
+    def _toggle_fullscreen(self, e=None):
+        cur = bool(self.root.attributes("-fullscreen"))
+        self.root.attributes("-fullscreen", not cur)
+        self.root.after(50, self._fit)
+
+    def _exit_fullscreen(self, e=None):
+        if self.root.attributes("-fullscreen"):
+            self.root.attributes("-fullscreen", False)
+            self.root.after(50, self._fit)
+
+    def _sync_map_size(self):
+        self.ui.map_w_var.set(str(self.map.width))
+        self.ui.map_h_var.set(str(self.map.height))
+
+    def _resize_map(self):
+        try:
+            new_w = int(self.ui.map_w_var.get())
+            new_h = int(self.ui.map_h_var.get())
+        except ValueError:
+            return self._log(lang.t("msg.enter_int"))
+        if new_w < 1 or new_h < 1:
+            return self._log(lang.t("msg.invalid_size", MAX_MAP_DIM))
+        if new_w > MAX_MAP_DIM:
+            new_w = MAX_MAP_DIM
+        if new_h > MAX_MAP_DIM:
+            new_h = MAX_MAP_DIM
+        self.ui.map_w_var.set(str(new_w))
+        self.ui.map_h_var.set(str(new_h))
+        if new_w == self.map.width and new_h == self.map.height:
+            return
+        self.undo.save(self.map.get_state())
+        self.map.resize(new_w, new_h)
+        self.cam.grid_w, self.cam.grid_h = new_w, new_h
+        self.drawing.clear_sel()
+        self._fit()
+        self._sync_map_size()
+        self._edit_done()
+        self._log(lang.t("msg.resized", new_w, new_h))
 
     def _open_hotbar(self):
         HotbarConfigWindow(self.root, self.tex, self._on_hotbar_changed,
@@ -366,10 +429,12 @@ class G35:
         w, h = c.winfo_width(), c.winfo_height()
         if w <= 1 or h <= 1:
             return
-        self.cam.base_cell_x, self.cam.base_cell_y = w / GRID, h / GRID
+        cell = min(w / self.map.width, h / self.map.height)
+        self.cam.base_cell_x = self.cam.base_cell_y = cell
+        self.cam.cell_px_x = self.cam.cell_px_y = cell
+        self.cam.offset_x = (w - self.map.width * cell) / 2
+        self.cam.offset_y = (h - self.map.height * cell) / 2
         self.cam.scale = 1.0
-        self.cam.cell_px_x, self.cam.cell_px_y = w / GRID, h / GRID
-        self.cam.offset_x = self.cam.offset_y = 0.0
         self.drawing.build_canvas()
         self._status()
 
@@ -510,29 +575,38 @@ class G35:
         self.undo.save(self.map.get_state())
         self._reset_map()
         try:
-            validated = self._validate_layers(data["layers"])
+            width = int(data.get("width", data.get("grid", GRID)))
+            height = int(data.get("height", data.get("grid", GRID)))
+            if width < 1 or height < 1:
+                raise ValueError(lang.t("msg.invalid_size", MAX_MAP_DIM))
+            validated = self._validate_layers(data["layers"], width, height)
             self.tex.load_from_data(data.get("textures", []),
                                     int(round(self.cam.cell_px_x)),
                                     data.get("hotbar"))
             vis = data.get("visible")
             if not isinstance(vis, list) or len(vis) != len(validated):
                 vis = [True] * len(validated)
+            self.map.width, self.map.height = width, height
+            self.cam.grid_w, self.cam.grid_h = width, height
             self.map.layers = []
             for layer in validated:
-                l = Layer(GRID)
+                l = Layer(width, height)
                 l.grid = layer
                 l.empty = not any(c is not None for row in layer for c in row)
                 self.map.layers.append(l)
             self.map.visible = list(vis)
             self.current = 0
             self._sync_textures()
+            self._fit()
+            self._sync_map_size()
             self._edit_done()
             self._log(lang.t("msg.loaded", name))
         except Exception as e:
             self._log(lang.t("msg.load_failed", e))
 
     def _reset_map(self):
-        self.map.layers = [Layer(GRID)]
+        self.map.width, self.map.height = GRID, GRID
+        self.map.layers = [Layer(GRID, GRID)]
         self.map.visible = [True]
         self.tex.reset()
         self.current = 0
@@ -558,13 +632,15 @@ class G35:
             name += ".png"
         bg = self.theme["EMPTY"]
         grid_color = self.theme["GRID_LINE"] if self.ui.grid_var.get() else None
+        max_dim = max(self.map.width, self.map.height)
+        cell = max(1, min(CELL, int(4096 / max_dim))) if max_dim > 0 else CELL
         try:
             if self._composite:
-                img = render_composite(self.map, self.tex.pil_images, CELL,
+                img = render_composite(self.map, self.tex.pil_images, cell,
                                        bg=bg, grid_color=grid_color)
             else:
                 img = render_layer(self.map.layers[self.current],
-                                   self.tex.pil_images, CELL,
+                                   self.tex.pil_images, cell,
                                    bg=bg, grid_color=grid_color)
             img.save(os.path.join(SCREENSHOT_DIR, name))
             self._sync_ss()
@@ -655,17 +731,17 @@ class G35:
                 mode += lang.t("status.erase_suffix")
         idx = self.tex.current_texture_index()
         tex = (lang.t("status.tex_slot", self.tex.selected + 1,
-                      self.tex.names[idx])
-               if idx is not None and idx < len(self.tex.names)
-               else lang.t("status.tex_dash"))
+                    self.tex.names[idx])
+            if idx is not None and idx < len(self.tex.names)
+            else lang.t("status.tex_dash"))
         sel = ""
         if self.sel.rect is not None:
             sel = lang.t("status.sel", *self.sel.rect)
+        zoom_pct = int(round(self.cam.cell_px_x / CELL * 100))
         self.ui.status.config(text=lang.t(
             "status.format", mode, self.current + 1, self.map.num_layers(),
             tex, len(self.tex.pil_images), MAX_TEXTURES,
-            int(self.cam.scale * 100), sel))
-
+            zoom_pct, sel))
 
 if __name__ == "__main__":
     root = tk.Tk()

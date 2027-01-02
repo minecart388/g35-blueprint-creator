@@ -12,7 +12,6 @@
 
 ### Features
 
-- **Grid**: 50×50 cells per layer, up to 383 layers in a project
 - **Textures**: custom, up to 250 in a project
 - **Selection**: Fill, Clear, Copy, Cut, Paste
 - **Color Themes**: Default + custom presets
@@ -40,7 +39,6 @@ python processor.py
 
 ### Возможности
 
-- **Сетка**: 50×50 клеток на слой, до 383 слоёв в проекте
 - **Текстуры**: пользовательские, до 250 в проекте
 - **Выделение**: Заполнить, Очистить, Скопировать, Вырезать, Вставить
 - **Цветовые Темы**: Default + пользовательские пресеты

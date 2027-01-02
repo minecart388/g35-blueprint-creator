@@ -14,21 +14,22 @@ LoadResult = Tuple[int, List[str]]
 
 
 class Layer:
-    __slots__ = ("size", "grid", "empty")
+    __slots__ = ("width", "height", "grid", "empty")
 
-    def __init__(self, size: int = GRID):
-        self.size = size
-        self.grid = [[None] * size for _ in range(size)]
+    def __init__(self, width: int = GRID, height: int = GRID):
+        self.width = width
+        self.height = height
+        self.grid = [[None] * width for _ in range(height)]
         self.empty = True
 
     def clear(self):
-        self.grid = [[None] * self.size for _ in range(self.size)]
+        self.grid = [[None] * self.width for _ in range(self.height)]
         self.empty = True
 
     def get_state(self) -> FlatState:
         if self.empty:
             return None
-        data = bytearray(self.size * self.size)
+        data = bytearray(self.width * self.height)
         i = 0
         has = False
         for row in self.grid:
@@ -46,26 +47,26 @@ class Layer:
 
     def set_state(self, flat: FlatState):
         if flat is None:
-            self.grid = [[None] * self.size for _ in range(self.size)]
+            self.grid = [[None] * self.width for _ in range(self.height)]
             self.empty = True
             return
-        n = self.size
-        self.grid = [[None if flat[i + j] == EMPTY_CELL else flat[i + j]
-                      for j in range(n)]
-                     for i in range(0, n * n, n)]
+        w, h = self.width, self.height
+        self.grid = [[None if flat[y * w + x] == EMPTY_CELL else flat[y * w + x]
+                      for x in range(w)] for y in range(h)]
         self.empty = False
 
 
 class Map:
-    def __init__(self, size: int = GRID):
-        self.size = size
-        self.layers = [Layer(size)]
+    def __init__(self, width: int = GRID, height: int = GRID):
+        self.width = width
+        self.height = height
+        self.layers = [Layer(width, height)]
         self.visible = [True]
 
     def add_layer(self) -> bool:
         if len(self.layers) >= MAX_LAYERS:
             return False
-        self.layers.append(Layer(self.size))
+        self.layers.append(Layer(self.width, self.height))
         self.visible.append(True)
         return True
 
@@ -78,14 +79,38 @@ class Map:
     def num_layers(self) -> int:
         return len(self.layers)
 
+    def resize(self, new_w: int, new_h: int):
+        self.width = new_w
+        self.height = new_h
+        for layer in self.layers:
+            old_grid = layer.grid
+            old_w, old_h = layer.width, layer.height
+            new_grid = [[None] * new_w for _ in range(new_h)]
+            cw = min(old_w, new_w)
+            ch = min(old_h, new_h)
+            for y in range(ch):
+                src_row = old_grid[y]
+                dst_row = new_grid[y]
+                for x in range(cw):
+                    dst_row[x] = src_row[x]
+            layer.width = new_w
+            layer.height = new_h
+            layer.grid = new_grid
+            layer.empty = not any(c is not None for row in new_grid for c in row)
+
     def get_state(self) -> MapState:
         return {"layers": tuple(l.get_state() for l in self.layers),
-                "visible": tuple(self.visible)}
+                "visible": tuple(self.visible),
+                "width": self.width,
+                "height": self.height}
 
     def set_state(self, state: MapState):
+        w = int(state.get("width", GRID))
+        h = int(state.get("height", GRID))
+        self.width, self.height = w, h
         self.layers = []
         for g in state["layers"]:
-            l = Layer(self.size)
+            l = Layer(w, h)
             l.set_state(g)
             self.layers.append(l)
         n = len(self.layers)
@@ -133,7 +158,6 @@ class TexMgr:
         self.empty_color = "#ffffff"
         self._hotbar_cache: Dict[int, ImageTk.PhotoImage] = {}
         self._count_icon_cache: Dict[Tuple[int, int], ImageTk.PhotoImage] = {}
-        # LRU via OrderedDict; max 10000 entries (≈ GRID²) so all tiles fit
         self._tile_cache: "OrderedDict[Tuple[int, int], Image.Image]" = OrderedDict()
         self._tile_cache_max = 10000
 
@@ -386,7 +410,8 @@ class FileMgr:
 
     def save_blueprint(self, filename: str, map_obj: Map, tex_mgr: TexMgr) -> str:
         data = {
-            "grid": GRID,
+            "width": map_obj.width,
+            "height": map_obj.height,
             "layer_count": map_obj.num_layers(),
             "layers": [[list(row) for row in l.grid] for l in map_obj.layers],
             "visible": map_obj.visible[:],

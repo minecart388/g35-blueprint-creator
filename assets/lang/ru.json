@@ -110,5 +110,11 @@
   "hotbar.open_folder": "Открыть папку",
   "hotbar.del_selected": "Удалить выбранный",
   "hotbar.del_all": "Удалить всё",
-  "hotbar.no_textures": "Текстуры не загружены"
+  "hotbar.no_textures": "Текстуры не загружены",
+  "resize.frame": "Размер карты",
+  "resize.x": "X:",
+  "resize.y": "Y:",
+  "resize.apply": "Применить",
+  "msg.invalid_size": "Неверный размер (1-%d)",
+  "msg.resized": "Размер карты: %dx%d"
 }
